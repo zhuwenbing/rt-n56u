@@ -133,6 +133,26 @@
 #if defined (APP_VLMCSD)
 			{"vlmcsd_enable", "", NULL, EVM_RESTART_VLMCSD},
 #endif
+#if defined (APP_SMARTDNS)
+			{"smartdns_enable", "", NULL, EVM_RESTART_SMARTDNS},
+			{"smartdns_port", "", NULL, EVM_RESTART_SMARTDNS},
+			{"smartdns_upstream", "", NULL, EVM_RESTART_SMARTDNS},
+			{"smartdns_cache", "", NULL, EVM_RESTART_SMARTDNS},
+			{"smartdns_tls_mode", "", NULL, EVM_RESTART_SMARTDNS},
+#endif
+#if defined (APP_PORKBUN_DDNS)
+			{"porkbun_enable", "", NULL, EVM_RESTART_PORKBUN},
+			{"porkbun_apikey", "", NULL, EVM_RESTART_PORKBUN},
+			{"porkbun_secret", "", NULL, EVM_RESTART_PORKBUN},
+			{"porkbun_apikey_new", "", NULL, EVM_RESTART_PORKBUN},
+			{"porkbun_secret_new", "", NULL, EVM_RESTART_PORKBUN},
+			{"porkbun_has_key", "", NULL, 0},
+			{"porkbun_domain", "", NULL, EVM_RESTART_PORKBUN},
+			{"porkbun_hosts", "", NULL, EVM_RESTART_PORKBUN},
+			{"porkbun_type", "", NULL, EVM_RESTART_PORKBUN},
+			{"porkbun_types", "", NULL, EVM_RESTART_PORKBUN},
+			{"porkbun_interval", "", NULL, EVM_RESTART_PORKBUN},
+#endif
 #if defined (APP_NAPT66)
 			{"napt66_enable", "", NULL, FALSE},
 #endif
@@ -1060,6 +1080,9 @@
 #endif
 #if defined(APP_VLMCSD)
 		{EVM_RESTART_VLMCSD,	EVT_RESTART_VLMCSD,		RCN_RESTART_VLMCSD,	0},
+#endif
+#if defined(APP_SMARTDNS)
+		{EVM_RESTART_SMARTDNS,	EVT_RESTART_SMARTDNS,		RCN_RESTART_SMARTDNS,	0},
 #endif
 #if defined(APP_DNSFORWARDER)
 		{EVM_RESTART_DNSFORWARDER,	EVT_RESTART_DNSFORWARDER,	RCN_RESTART_DNSFORWARDER, 0},

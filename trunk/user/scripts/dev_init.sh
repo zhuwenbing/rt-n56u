@@ -50,6 +50,7 @@ mkdir -p -m 700 /home/root
 mkdir -p -m 700 /home/root/.ssh
 mkdir -p -m 755 /etc/storage
 mkdir -p -m 755 /etc/ssl
+[ -d /etc_ro/ssl/certs ] && ln -sf /etc_ro/ssl/certs /etc/ssl/certs
 mkdir -p -m 755 /etc/Wireless
 mkdir -p -m 750 /etc/Wireless/RT2860
 mkdir -p -m 750 /etc/Wireless/iNIC

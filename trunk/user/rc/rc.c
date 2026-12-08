@@ -921,6 +921,12 @@ init_router(void)
 	cpu_gpio_set_pin(BOARD_GPIO_PWR_USB, BOARD_GPIO_PWR_USB_ON);
 #endif
 
+#if defined(APP_SMARTDNS)
+	start_smartdns();
+#endif
+#if defined(APP_PORKBUN_DDNS)
+	start_porkbun_ddns();
+#endif
 	start_dns_dhcpd(is_ap_mode);
 #if defined (APP_SMBD) || defined (APP_NMBD)
 	start_wins();
@@ -1311,6 +1317,18 @@ handle_notifications(void)
 		else if (strcmp(entry->d_name, RCN_RESTART_VLMCSD) == 0)
 		{
 			restart_vlmcsd();
+		}
+#endif
+#if defined(APP_SMARTDNS)
+		else if (strcmp(entry->d_name, RCN_RESTART_SMARTDNS) == 0)
+		{
+			restart_smartdns();
+		}
+#endif
+#if defined(APP_PORKBUN_DDNS)
+		else if (strcmp(entry->d_name, RCN_RESTART_PORKBUN) == 0)
+		{
+			restart_porkbun_ddns();
 		}
 #endif
 #if defined(APP_DNSFORWARDER)

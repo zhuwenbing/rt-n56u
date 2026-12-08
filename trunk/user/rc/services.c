@@ -364,6 +364,38 @@ void restart_vlmcsd(void){
 }
 #endif
 
+#if defined(APP_SMARTDNS)
+void stop_smartdns(void){
+	eval("/usr/bin/smartdns.sh","stop");
+}
+
+void start_smartdns(void){
+	if (nvram_get_int("smartdns_enable") == 1)
+		eval("/usr/bin/smartdns.sh","start");
+}
+
+void restart_smartdns(void){
+	stop_smartdns();
+	start_smartdns();
+	restart_dhcpd();
+}
+#endif
+#if defined(APP_PORKBUN_DDNS)
+void stop_porkbun_ddns(void){
+	eval("/usr/bin/porkbun-ddns.sh","stop");
+}
+
+void start_porkbun_ddns(void){
+	if (nvram_get_int("porkbun_enable") == 1)
+		eval("/usr/bin/porkbun-ddns.sh","start");
+}
+
+void restart_porkbun_ddns(void){
+	stop_porkbun_ddns();
+	start_porkbun_ddns();
+}
+#endif
+
 #if defined(APP_DNSFORWARDER)
 void stop_dnsforwarder(void){
 	eval("/usr/bin/dns-forwarder.sh","stop");
@@ -668,6 +700,12 @@ void
 stop_services_lan_wan(void)
 {
 	stop_dns_dhcpd();
+#if defined(APP_SMARTDNS)
+	stop_smartdns();
+#endif
+#if defined(APP_PORKBUN_DDNS)
+	stop_porkbun_ddns();
+#endif
 	stop_upnp();
 	stop_detect_link();
 #if defined (APP_SMBD) || defined (APP_NMBD)

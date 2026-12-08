@@ -31,6 +31,8 @@ $j(document).ready(function() {
 	init_itoggle('crond_enable', change_crond_enabled);
 	init_itoggle('ttyd_enable', change_ttyd_enabled);
 	init_itoggle('vlmcsd_enable');
+	init_itoggle('smartdns_enable');
+	init_itoggle('porkbun_enable');
 	init_itoggle('napt66_enable');
 	init_itoggle('watchdog_cpu');
 });
@@ -90,6 +92,48 @@ function initial(){
 	if(!found_app_vlmcsd()){
 		showhide_div('div_vlmcsd', 0);
 	}
+
+	if(!found_app_smartdns()){
+		showhide_div('div_smartdns', 0);
+		showhide_div('smartdns_port_row', 0);
+		showhide_div('smartdns_upstream_row', 0);
+		showhide_div('smartdns_cache_row', 0);
+		showhide_div('smartdns_tls_row', 0);
+	}
+
+	if(!found_app_porkbun()){
+		showhide_div('div_porkbun', 0);
+		showhide_div('porkbun_key_status_row', 0);
+		showhide_div('porkbun_apikey_row', 0);
+		showhide_div('porkbun_secret_row', 0);
+		showhide_div('porkbun_domain_row', 0);
+		showhide_div('porkbun_hosts_row', 0);
+		showhide_div('porkbun_type_row', 0);
+		showhide_div('porkbun_interval_row', 0);
+		showhide_div('porkbun_hint_row', 0);
+	}
+
+	if (document.form.smartdns_port.value == "")
+		document.form.smartdns_port.value = "6053";
+	if (document.form.smartdns_upstream.value == "")
+		document.form.smartdns_upstream.value = "223.5.5.5 119.29.29.29";
+	if (document.form.smartdns_cache.value == "")
+		document.form.smartdns_cache.value = "2048";
+	if (document.form.smartdns_tls_mode.value == "")
+		document.form.smartdns_tls_mode.value = "0";
+	if (document.form.porkbun_types.value == "")
+		document.form.porkbun_types.value = "AAAA";
+	if (document.getElementById("porkbun_key_saved")) {
+		if (document.form.porkbun_has_key.value == "1") {
+			document.getElementById("porkbun_key_saved").style.display = "";
+			document.getElementById("porkbun_key_empty").style.display = "none";
+		} else {
+			document.getElementById("porkbun_key_saved").style.display = "none";
+			document.getElementById("porkbun_key_empty").style.display = "";
+		}
+	}
+	if (document.form.porkbun_interval.value == "")
+		document.form.porkbun_interval.value = "5";
 	
 	if(!found_app_napt66()){
 		showhide_div('div_napt66', 0);
@@ -132,6 +176,42 @@ function validForm(){
 		}
 	}else{
 		if(!validate_range(document.form.http_lanport, 80, 65535))
+			return false;
+	}
+
+	if(!validate_range(document.form.smartdns_port, 1, 65535))
+		return false;
+	if(!validate_range(document.form.smartdns_cache, 0, 65535))
+		return false;
+	if(document.form.smartdns_upstream.value.replace(/\s/g, "") == ""){
+		alert("SmartDNS upstream is empty!");
+		document.form.smartdns_upstream.focus();
+		return false;
+	}
+
+	if(document.form.porkbun_enable.value == "1"){
+		if(document.form.porkbun_has_key.value != "1"){
+			if(document.form.porkbun_apikey_new.value.replace(/\s/g, "") == "" || document.form.porkbun_secret_new.value.replace(/\s/g, "") == ""){
+				alert("Porkbun API Key and Secret Key are required for first setup!");
+				document.form.porkbun_apikey_new.focus();
+				return false;
+			}
+		}
+		if(document.form.porkbun_types.value == ""){
+			alert("Porkbun record type is empty!");
+			return false;
+		}
+		if(document.form.porkbun_domain.value.replace(/\s/g, "") == ""){
+			alert("Porkbun domain is empty!");
+			document.form.porkbun_domain.focus();
+			return false;
+		}
+		if(document.form.porkbun_hosts.value.replace(/\s/g, "") == ""){
+			alert("Porkbun subdomain list is empty!");
+			document.form.porkbun_hosts.focus();
+			return false;
+		}
+		if(!validate_range(document.form.porkbun_interval, 1, 1440))
 			return false;
 	}
 
@@ -556,6 +636,103 @@ function on_ttyd_link(){
                                                     <input type="radio" name="vlmcsd_enable" id="vlmcsd_enable_0" class="input" value="0" <% nvram_match_x("", "vlmcsd_enable", "0", "checked"); %>/><#checkbox_No#>
                                                 </div>
                                             </td>
+                                        </tr>
+
+                                        <tr id="div_smartdns">
+                                            <th><#Adm_Svc_smartdns#></th>
+                                            <td>
+                                                <div class="main_itoggle">
+                                                    <div id="smartdns_enable_on_of">
+                                                        <input type="checkbox" id="smartdns_enable_fake" <% nvram_match_x("", "smartdns_enable", "1", "value=1 checked"); %><% nvram_match_x("", "smartdns_enable", "0", "value=0"); %>>
+                                                    </div>
+                                                </div>
+                                                <div style="position: absolute; margin-left: -10000px;">
+                                                    <input type="radio" name="smartdns_enable" id="smartdns_enable_1" class="input" value="1" <% nvram_match_x("", "smartdns_enable", "1", "checked"); %>/><#checkbox_Yes#>
+                                                    <input type="radio" name="smartdns_enable" id="smartdns_enable_0" class="input" value="0" <% nvram_match_x("", "smartdns_enable", "0", "checked"); %>/><#checkbox_No#>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr id="smartdns_port_row">
+                                            <th><#Adm_Svc_smartdns_port#></th>
+                                            <td><input type="text" maxlength="5" class="input" size="15" name="smartdns_port" style="width: 145px" value="<% nvram_get_x("","smartdns_port"); %>" /></td>
+                                        </tr>
+                                        <tr id="smartdns_upstream_row">
+                                            <th><#Adm_Svc_smartdns_upstream#></th>
+                                            <td><input type="text" maxlength="200" class="input" size="40" name="smartdns_upstream" style="width: 300px" value="<% nvram_get_x("","smartdns_upstream"); %>" /></td>
+                                        </tr>
+                                        <tr id="smartdns_tls_row">
+                                            <th><#Adm_Svc_smartdns_tls#></th>
+                                            <td>
+                                                <select name="smartdns_tls_mode" class="input">
+                                                    <option value="0" <% nvram_match_x("", "smartdns_tls_mode", "0", "selected"); %>><#Adm_Svc_smartdns_tls_off#></option>
+                                                    <option value="1" <% nvram_match_x("", "smartdns_tls_mode", "1", "selected"); %>><#Adm_Svc_smartdns_tls_ali_doh#></option>
+                                                    <option value="2" <% nvram_match_x("", "smartdns_tls_mode", "2", "selected"); %>><#Adm_Svc_smartdns_tls_ali_dot#></option>
+                                                    <option value="3" <% nvram_match_x("", "smartdns_tls_mode", "3", "selected"); %>><#Adm_Svc_smartdns_tls_tencent_doh#></option>
+                                                    <option value="4" <% nvram_match_x("", "smartdns_tls_mode", "4", "selected"); %>><#Adm_Svc_smartdns_tls_tencent_dot#></option>
+                                                </select>
+                                                <div style="color:#888; margin-top:4px;"><#Adm_Svc_smartdns_tls_hint#></div>
+                                            </td>
+                                        </tr>
+                                        <tr id="smartdns_cache_row">
+                                            <th><#Adm_Svc_smartdns_cache#></th>
+                                            <td><input type="text" maxlength="6" class="input" size="15" name="smartdns_cache" style="width: 145px" value="<% nvram_get_x("","smartdns_cache"); %>" /></td>
+                                        </tr>
+
+                                        <tr id="div_porkbun">
+                                            <th><#Adm_Svc_porkbun#></th>
+                                            <td>
+                                                <div class="main_itoggle">
+                                                    <div id="porkbun_enable_on_of">
+                                                        <input type="checkbox" id="porkbun_enable_fake" <% nvram_match_x("", "porkbun_enable", "1", "value=1 checked"); %><% nvram_match_x("", "porkbun_enable", "0", "value=0"); %>>
+                                                    </div>
+                                                </div>
+                                                <div style="position: absolute; margin-left: -10000px;">
+                                                    <input type="radio" name="porkbun_enable" id="porkbun_enable_1" class="input" value="1" <% nvram_match_x("", "porkbun_enable", "1", "checked"); %>/><#checkbox_Yes#>
+                                                    <input type="radio" name="porkbun_enable" id="porkbun_enable_0" class="input" value="0" <% nvram_match_x("", "porkbun_enable", "0", "checked"); %>/><#checkbox_No#>
+                                                    <input type="hidden" name="porkbun_has_key" value="<% nvram_get_x("","porkbun_has_key"); %>" />
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr id="porkbun_key_status_row">
+                                            <th><#Adm_Svc_porkbun_key_status#></th>
+                                            <td>
+                                                <span id="porkbun_key_saved" style="display:none"><#Adm_Svc_porkbun_key_saved#></span>
+                                                <span id="porkbun_key_empty" style="display:none"><#Adm_Svc_porkbun_key_empty#></span>
+                                            </td>
+                                        </tr>
+                                        <tr id="porkbun_apikey_row">
+                                            <th><#Adm_Svc_porkbun_apikey#></th>
+                                            <td><input type="password" maxlength="120" class="input" size="50" name="porkbun_apikey_new" style="width: 380px" value="" placeholder="<#Adm_Svc_porkbun_leave_blank#>" /></td>
+                                        </tr>
+                                        <tr id="porkbun_secret_row">
+                                            <th><#Adm_Svc_porkbun_secret#></th>
+                                            <td><input type="password" maxlength="120" class="input" size="50" name="porkbun_secret_new" style="width: 380px" value="" placeholder="<#Adm_Svc_porkbun_leave_blank#>" /></td>
+                                        </tr>
+                                        <tr id="porkbun_domain_row">
+                                            <th><#Adm_Svc_porkbun_domain#></th>
+                                            <td><input type="text" maxlength="120" class="input" size="40" name="porkbun_domain" style="width: 300px" value="<% nvram_get_x("","porkbun_domain"); %>" /></td>
+                                        </tr>
+                                        <tr id="porkbun_hosts_row">
+                                            <th><#Adm_Svc_porkbun_hosts#></th>
+                                            <td><input type="text" maxlength="200" class="input" size="50" name="porkbun_hosts" style="width: 380px" value="<% nvram_get_x("","porkbun_hosts"); %>" /></td>
+                                        </tr>
+                                        <tr id="porkbun_type_row">
+                                            <th><#Adm_Svc_porkbun_types#></th>
+                                            <td>
+                                                <select name="porkbun_types" class="input">
+                                                    <option value="AAAA" <% nvram_match_x("", "porkbun_types", "AAAA", "selected"); %>>仅 AAAA (IPv6)</option>
+                                                    <option value="A" <% nvram_match_x("", "porkbun_types", "A", "selected"); %>>仅 A (IPv4)</option>
+                                                    <option value="A,AAAA" <% nvram_match_x("", "porkbun_types", "A,AAAA", "selected"); %>>A + AAAA</option>
+                                                </select>
+                                            </td>
+                                        </tr>
+                                        <tr id="porkbun_interval_row">
+                                            <th><#Adm_Svc_porkbun_interval#></th>
+                                            <td><input type="text" maxlength="4" class="input" size="15" name="porkbun_interval" style="width: 145px" value="<% nvram_get_x("","porkbun_interval"); %>" /></td>
+                                        </tr>
+                                        <tr id="porkbun_hint_row">
+                                            <th></th>
+                                            <td><div style="color:#888;"><#Adm_Svc_porkbun_hint#></div></td>
                                         </tr>
 
                                         <tr id="div_napt66">

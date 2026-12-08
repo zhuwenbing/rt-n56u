@@ -1,5 +1,5 @@
-SRC_NAME=openssl-1.1.1k
-SRC_URL=https://www.openssl.org/source/$(SRC_NAME).tar.gz
+SRC_NAME=openssl-1.1.1w
+SRC_URL=https://www.openssl.org/source/old/1.1.1/$(SRC_NAME).tar.gz
 
 # openssl use CROSS_COMPILE prefix
 CC = gcc

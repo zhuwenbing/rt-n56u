@@ -72,5 +72,7 @@ ifeq ($(CONFIG_FIRMWARE_INCLUDE_OPENSSH),y)
 	$(ROMFSINST) $(THISDIR)/$(SRC_NAME)/sshd /usr/sbin/sshd
 	$(ROMFSINST) -p +x /usr/bin/sshd.sh
 endif
+ifeq ($(CONFIG_FIRMWARE_INCLUDE_SFTP),y)
 	mkdir -p $(INSTALLDIR)/usr/libexec
 	$(ROMFSINST) $(THISDIR)/$(SRC_NAME)/sftp-server /usr/libexec/sftp-server
+endif

@@ -546,6 +546,30 @@ struct nvram_pair router_defaults[] = {
 	{ "vlmcsd_enable", "0" },
 #endif
 
+#if defined(APP_SMARTDNS)
+	/* smartdns */
+	{ "smartdns_enable", "0" },
+	{ "smartdns_port", "6053" },
+	{ "smartdns_upstream", "223.5.5.5 119.29.29.29" },
+	{ "smartdns_cache", "2048" },
+	{ "smartdns_tls_mode", "0" },
+#endif
+
+#if defined(APP_PORKBUN_DDNS)
+	/* porkbun ddns */
+	{ "porkbun_enable", "0" },
+	{ "porkbun_apikey", "" },
+	{ "porkbun_secret", "" },
+	{ "porkbun_apikey_new", "" },
+	{ "porkbun_secret_new", "" },
+	{ "porkbun_has_key", "0" },
+	{ "porkbun_domain", "" },
+	{ "porkbun_hosts", "" },
+	{ "porkbun_type", "AAAA" },
+	{ "porkbun_types", "AAAA" },
+	{ "porkbun_interval", "5" },
+#endif
+
 #if defined(APP_DNSFORWARDER)
 	/* dns-forwarder */
 	{ "dns_forwarder_enable", "0" },

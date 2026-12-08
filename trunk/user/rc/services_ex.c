@@ -294,9 +294,17 @@ start_dns_dhcpd(int is_ap_mode)
 {
 	FILE *fp;
 	int i_verbose, i_dhcp_enable, is_dhcp_used, is_dns_used;
+	int smartdns_enabled, smartdns_port;
 	char dhcp_start[32], dhcp_end[32], dns_all[64], dnsv6[40];
 	char *ipaddr, *netmask, *gw, *dns1, *dns2, *dns3, *wins, *domain, *dns6;
 	const char *storage_dir = "/etc/storage/dnsmasq";
+
+	smartdns_enabled = nvram_get_int("smartdns_enable");
+	smartdns_port = nvram_get_int("smartdns_port");
+	if (smartdns_port <= 0 || smartdns_port > 65535)
+		smartdns_port = 6053;
+	if (smartdns_enabled && !check_if_file_exist("/tmp/smartdns.up"))
+		smartdns_enabled = 0;
 
 	i_dhcp_enable = is_dhcpd_enabled(is_ap_mode);
 	i_verbose = nvram_get_int("dhcp_verbose");
@@ -343,10 +351,16 @@ start_dns_dhcpd(int is_ap_mode)
 	if (!is_ap_mode) {
 		is_dns_used = 1;
 		fprintf(fp, "min-port=%d\n", 4096);
-		fprintf(fp, "cache-size=%d\n", DNS_RELAY_CACHE_MAX);
 		fprintf(fp, "dns-forward-max=%d\n", DNS_RELAY_QUERIES_MAX);
 		fprintf(fp, "addn-hosts=%s/hosts\n", storage_dir);
-		fprintf(fp, "servers-file=%s\n", DNS_SERVERS_FILE);
+		if (smartdns_enabled) {
+			fprintf(fp, "cache-size=0\n");
+			fprintf(fp, "no-resolv\n");
+			fprintf(fp, "server=127.0.0.1#%d\n", smartdns_port);
+		} else {
+			fprintf(fp, "cache-size=%d\n", DNS_RELAY_CACHE_MAX);
+			fprintf(fp, "servers-file=%s\n", DNS_SERVERS_FILE);
+		}
 		fprintf(fp, "dhcp-hostsfile=%s/dhcp.conf\n", storage_dir);
 	} else {
 		is_dns_used = 0;
@@ -501,7 +515,7 @@ start_dns_dhcpd(int is_ap_mode)
 	fprintf(fp, "conf-file=%s/dnsmasq.conf\n", storage_dir);
 	fclose(fp);
 
-	if (is_dns_used)
+	if (is_dns_used && !smartdns_enabled)
 		fill_dnsmasq_servers();
 
 	if (is_dns_used || is_dhcp_used)

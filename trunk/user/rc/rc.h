@@ -545,6 +545,16 @@ void stop_vlmcsd(void);
 void start_vlmcsd(void);
 void restart_vlmcsd(void);
 #endif
+#if defined(APP_SMARTDNS)
+void stop_smartdns(void);
+void start_smartdns(void);
+void restart_smartdns(void);
+#endif
+#if defined(APP_PORKBUN_DDNS)
+void stop_porkbun_ddns(void);
+void start_porkbun_ddns(void);
+void restart_porkbun_ddns(void);
+#endif
 #if defined(APP_NAPT66)
 void start_napt66(void);
 #endif
