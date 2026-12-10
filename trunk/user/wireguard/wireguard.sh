@@ -27,6 +27,22 @@ cfg() {
 	nvram get "$1" 2>/dev/null
 }
 
+have_cmd() {
+	local cmd="$1" dir
+
+	case "$cmd" in
+		*/*)
+			[ -x "$cmd" ]
+			return $?
+			;;
+	esac
+
+	for dir in /sbin /usr/sbin /bin /usr/bin; do
+		[ -x "$dir/$cmd" ] && return 0
+	done
+	return 1
+}
+
 delete_rule() {
 	# Remove duplicates left by previous runs.
 	while "$@" 2>/dev/null; do
@@ -44,14 +60,14 @@ cleanup_firewall() {
 	[ -n "$old_address" ] || old_address="10.10.0.1/24"
 	old_net=$(wireguard_network "$old_address")
 
-	command -v iptables >/dev/null 2>&1 && {
+	have_cmd iptables && {
 		delete_rule iptables -D INPUT -p udp --dport "$old_port" -j ACCEPT
 		delete_rule iptables -D FORWARD -i "$WG_IF" -o "$LAN_IF" -j ACCEPT
 		delete_rule iptables -D FORWARD -i "$LAN_IF" -o "$WG_IF" -m state --state RELATED,ESTABLISHED -j ACCEPT
 		delete_rule iptables -t nat -D POSTROUTING -s "$old_net" -o "$LAN_IF" -j MASQUERADE
 	}
 
-	if command -v ip6tables >/dev/null 2>&1; then
+	if have_cmd ip6tables; then
 		delete_rule ip6tables -D INPUT -p udp --dport "$old_port" -j ACCEPT
 	fi
 }
@@ -89,7 +105,10 @@ save_key() {
 	fi
 
 	if [ ! -s "$KEY_FILE" ]; then
-		command -v "$WG" >/dev/null 2>&1 || return 1
+		have_cmd "$WG" || {
+			log "wg is not executable: $WG"
+			return 1
+		}
 		"$WG" genkey > "$KEY_FILE.tmp" || return 1
 		chmod 600 "$KEY_FILE.tmp"
 		mv -f "$KEY_FILE.tmp" "$KEY_FILE" || return 1
@@ -104,7 +123,10 @@ save_key() {
 update_public_key() {
 	local pub old
 
-	command -v "$WG" >/dev/null 2>&1 || return 1
+	have_cmd "$WG" || {
+		log "wg is not executable: $WG"
+		return 1
+	}
 	pub=$("$WG" pubkey < "$KEY_FILE" 2>/dev/null | head -n1)
 	[ -n "$pub" ] || return 1
 	old=$(cfg wireguard_server_pubkey)
@@ -169,7 +191,7 @@ setup_firewall() {
 
 	net=$(wireguard_network "$ADDRESS")
 
-	if command -v iptables >/dev/null 2>&1; then
+	if have_cmd iptables; then
 		iptables -I INPUT 1 -p udp --dport "$PORT" -j ACCEPT
 		iptables -I FORWARD 1 -i "$WG_IF" -o "$LAN_IF" -j ACCEPT
 		iptables -I FORWARD 1 -i "$LAN_IF" -o "$WG_IF" -m state --state RELATED,ESTABLISHED -j ACCEPT
@@ -178,7 +200,7 @@ setup_firewall() {
 		fi
 	fi
 
-	if command -v ip6tables >/dev/null 2>&1; then
+	if have_cmd ip6tables; then
 		ip6tables -I INPUT 1 -p udp --dport "$PORT" -j ACCEPT
 	fi
 
@@ -244,8 +266,8 @@ start_wireguard() {
 		fi
 	} > "$RUN_CONF"
 
-	command -v "$WGGO" >/dev/null 2>&1 || {
-		log "wireguard-go is not installed"
+	have_cmd "$WGGO" || {
+		log "wireguard-go is not executable: $WGGO"
 		return 1
 	}
 
@@ -312,8 +334,8 @@ export_client() {
 		return 1
 	}
 
-	command -v "$WG" >/dev/null 2>&1 || {
-		log "wg is not installed"
+	have_cmd "$WG" || {
+		log "wg is not executable: $WG"
 		return 1
 	}
 
