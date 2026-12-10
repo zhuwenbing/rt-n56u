@@ -12,10 +12,12 @@ CONF_DIR=/etc/storage/wireguard
 KEY_FILE=$CONF_DIR/server.key
 TMP_DIR=/tmp/wireguard
 RUN_CONF=$TMP_DIR/wg0.conf
+CLIENT_CONF=$TMP_DIR/client.conf
 PID_FILE=$TMP_DIR/wireguard-go.pid
 PORT_FILE=$TMP_DIR/wireguard.port
 LAN_IF=br0
 DEFAULT_PORT=51820
+DEFAULT_CLIENT_ALLOWED="10.10.0.0/24"
 
 log() {
 	logger -st wireguard "$*"
@@ -139,6 +141,16 @@ valid_address() {
 	[ "$prefix" -le 32 ] 2>/dev/null
 }
 
+valid_endpoint() {
+	case "$1" in
+		''|*[[:space:]]*|*/*) return 1 ;;
+		\[*\]:*) return 1 ;;
+		*:*:*) return 0 ;;
+		*:*) return 1 ;;
+		*) return 0 ;;
+	esac
+}
+
 wireguard_network() {
 	local host prefix
 
@@ -200,10 +212,7 @@ start_wireguard() {
 		log "invalid interface address: $address"
 		return 1
 	}
-	[ -n "$peer_key" ] || {
-		log "peer public key is empty"
-		return 1
-	}
+	[ -n "$peer_key" ] || log "no client peer configured"
 
 	save_key || {
 		log "failed to prepare server key"
@@ -223,15 +232,17 @@ start_wireguard() {
 	stop_wireguard
 	mkdir -p "$TMP_DIR" || return 1
 	umask 077
-	cat > "$RUN_CONF" <<EOF
-[Interface]
-PrivateKey = $private_key
-ListenPort = $port
-
-[Peer]
-PublicKey = $peer_key
-AllowedIPs = $peer_allowed
-EOF
+	{
+		echo "[Interface]"
+		echo "PrivateKey = $private_key"
+		echo "ListenPort = $port"
+		if [ -n "$peer_key" ]; then
+			echo
+			echo "[Peer]"
+			echo "PublicKey = $peer_key"
+			echo "AllowedIPs = $peer_allowed"
+		fi
+	} > "$RUN_CONF"
 
 	command -v "$WGGO" >/dev/null 2>&1 || {
 		log "wireguard-go is not installed"
@@ -273,6 +284,111 @@ EOF
 	return 0
 }
 
+export_client() {
+	local endpoint client_address client_allowed dns port server_pub
+	local old_peer client_private client_public endpoint_host was_enabled
+
+	endpoint=$(cfg wireguard_endpoint | tr -d '[:space:]')
+	client_address=$(cfg wireguard_peer_allowed_ips)
+	client_allowed=$(cfg wireguard_client_allowed_ips | tr -d '\r\n')
+	dns=$(cfg wireguard_client_dns | tr -d '\r\n')
+	port=$(cfg wireguard_port)
+	was_enabled=$(cfg wireguard_enable)
+
+	[ -n "$client_address" ] || client_address="10.10.0.2/32"
+	[ -n "$client_allowed" ] || client_allowed="$DEFAULT_CLIENT_ALLOWED"
+	[ -n "$port" ] || port=$DEFAULT_PORT
+
+	valid_endpoint "$endpoint" || {
+		log "invalid endpoint: $endpoint"
+		return 1
+	}
+	valid_address "$client_address" || {
+		log "invalid client address: $client_address"
+		return 1
+	}
+	valid_port "$port" || {
+		log "invalid listen port: $port"
+		return 1
+	}
+
+	command -v "$WG" >/dev/null 2>&1 || {
+		log "wg is not installed"
+		return 1
+	}
+
+	save_key || {
+		log "failed to prepare server key"
+		return 1
+	}
+	update_public_key || {
+		log "failed to derive server public key"
+		return 1
+	}
+	server_pub=$(cfg wireguard_server_pubkey)
+	[ -n "$server_pub" ] || {
+		log "server public key is empty"
+		return 1
+	}
+
+	client_private=$("$WG" genkey 2>/dev/null) || {
+		log "failed to generate client key"
+		return 1
+	}
+	client_public=$(printf '%s\n' "$client_private" | "$WG" pubkey 2>/dev/null) || {
+		log "failed to derive client public key"
+		return 1
+	}
+	[ -n "$client_private" ] && [ -n "$client_public" ] || {
+		log "generated client key is empty"
+		return 1
+	}
+
+	mkdir -p "$TMP_DIR" || return 1
+	umask 077
+	case "$endpoint" in
+		\[*\]) endpoint_host="$endpoint" ;;
+		*:*) endpoint_host="[$endpoint]" ;;
+		*) endpoint_host="$endpoint" ;;
+	esac
+
+	{
+		echo "[Interface]"
+		echo "PrivateKey = $client_private"
+		echo "Address = $client_address"
+		[ -n "$dns" ] && echo "DNS = $dns"
+		echo
+		echo "[Peer]"
+		echo "PublicKey = $server_pub"
+		echo "Endpoint = $endpoint_host:$port"
+		echo "AllowedIPs = $client_allowed"
+		echo "PersistentKeepalive = 25"
+	} > "$CLIENT_CONF" || {
+		log "failed to write client config"
+		return 1
+	}
+	chmod 600 "$CLIENT_CONF"
+
+	old_peer=$(cfg wireguard_peer_public_key)
+	nvram set wireguard_peer_public_key="$client_public"
+	nvram commit
+
+	if [ "$was_enabled" = "1" ]; then
+		stop_wireguard
+		if ! start_wireguard; then
+			rm -f "$CLIENT_CONF"
+			nvram set wireguard_peer_public_key="$old_peer"
+			nvram commit
+			start_wireguard
+			log "failed to apply generated client"
+			return 1
+		fi
+	fi
+
+	log "client config generated"
+	return 0
+}
+
 case "$1" in
 	start)
 		start_wireguard
@@ -284,11 +400,14 @@ case "$1" in
 		stop_wireguard
 		start_wireguard
 		;;
+	export-client)
+		export_client
+		;;
 	status)
 		"$WG" show "$WG_IF" 2>/dev/null
 		;;
 	*)
-		echo "Usage: $0 {start|stop|restart|status}" >&2
+		echo "Usage: $0 {start|stop|restart|export-client|status}" >&2
 		exit 1
 		;;
 esac
