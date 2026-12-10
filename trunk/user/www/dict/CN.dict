@@ -1889,5 +1889,18 @@ GfwList=GfwList
 Login=登录
 BTN_SHUTDOWN=关机
 JS_shutdown=关机后需要手动断电并重新接电才能启动路由!!!\n确定要关机吗？
+Adm_Svc_wireguard=启用 WireGuard 服务
+Adm_Svc_wireguard_key_status=服务器私钥状态
+Adm_Svc_wireguard_key_saved=已保存，留空表示不修改
+Adm_Svc_wireguard_key_empty=未设置，保存后会自动生成
+Adm_Svc_wireguard_private_key=服务器私钥
+Adm_Svc_wireguard_leave_blank=留空则不修改或自动生成
+Adm_Svc_wireguard_server_pubkey=服务器公钥（供客户端使用）
+Adm_Svc_wireguard_port=监听端口（UDP）
+Adm_Svc_wireguard_address=接口地址（IPv4/CIDR）
+Adm_Svc_wireguard_peer_key=客户端公钥
+Adm_Svc_wireguard_peer_allowed=客户端允许 IP
+Adm_Svc_wireguard_lan_nat=允许客户端访问局域网（NAT）
+Adm_Svc_wireguard_hint=当前只支持一个客户端；监听端口会自动放行 IPv4/IPv6 UDP。客户端配置中的 Endpoint 使用路由器的公网 IPv6 和该端口，AllowedIPs 建议填写 10.10.0.0/24 或需要访问的局域网网段。
 
 

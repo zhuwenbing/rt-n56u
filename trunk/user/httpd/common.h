@@ -94,6 +94,7 @@ typedef u_int8_t u8;
 #define EVM_RESTART_SS_TUNNEL		(1ULL << 49)
 #define EVM_RESTART_MENTOHUST		(1ULL << 50)
 #define EVM_RESTART_PORKBUN		(1ULL << 51)
+#define EVM_RESTART_WIREGUARD		(1ULL << 52)
 
 #define EVM_RESTART_REBOOT		(1ULL << 62)
 
@@ -101,6 +102,7 @@ typedef u_int8_t u8;
 
 
 #define EVT_RESTART_FIREWALL		1
+#define EVT_RESTART_WIREGUARD		1
 #define EVT_RESTART_DHCPD		1
 #define EVT_RESTART_RADV		1
 #define EVT_RESTART_DDNS		1

@@ -396,6 +396,22 @@ void restart_porkbun_ddns(void){
 }
 #endif
 
+#if defined(APP_WIREGUARD)
+void stop_wireguard(void){
+	eval("/usr/bin/wireguard.sh","stop");
+}
+
+void start_wireguard(void){
+	if (nvram_get_int("wireguard_enable") == 1)
+		eval("/usr/bin/wireguard.sh","start");
+}
+
+void restart_wireguard(void){
+	stop_wireguard();
+	start_wireguard();
+}
+#endif
+
 #if defined(APP_DNSFORWARDER)
 void stop_dnsforwarder(void){
 	eval("/usr/bin/dns-forwarder.sh","stop");
@@ -613,6 +629,9 @@ start_services_once(int is_ap_mode)
 	start_sshd();
 #endif
 	start_vpn_server();
+#if defined (APP_WIREGUARD)
+	start_wireguard();
+#endif
 	start_watchdog();
 	start_infosvr();
 
@@ -668,6 +687,9 @@ stop_services(int stopall)
 #endif
 		stop_httpd();
 		stop_vpn_server();
+#if defined (APP_WIREGUARD)
+		stop_wireguard();
+#endif
 	}
 #if defined (USE_USB_SUPPORT)
 	stop_p910nd();
@@ -705,6 +727,9 @@ stop_services_lan_wan(void)
 #endif
 #if defined(APP_PORKBUN_DDNS)
 	stop_porkbun_ddns();
+#endif
+#if defined (APP_WIREGUARD)
+	stop_wireguard();
 #endif
 	stop_upnp();
 	stop_detect_link();

@@ -33,6 +33,8 @@ $j(document).ready(function() {
 	init_itoggle('vlmcsd_enable');
 	init_itoggle('smartdns_enable');
 	init_itoggle('porkbun_enable');
+	init_itoggle('wireguard_enable');
+	init_itoggle('wireguard_lan_nat');
 	init_itoggle('napt66_enable');
 	init_itoggle('watchdog_cpu');
 });
@@ -112,6 +114,18 @@ function initial(){
 		showhide_div('porkbun_interval_row', 0);
 		showhide_div('porkbun_hint_row', 0);
 	}
+	if(!found_app_wireguard()){
+		showhide_div('div_wireguard', 0);
+		showhide_div('wireguard_key_status_row', 0);
+		showhide_div('wireguard_private_key_row', 0);
+		showhide_div('wireguard_server_pubkey_row', 0);
+		showhide_div('wireguard_port_row', 0);
+		showhide_div('wireguard_address_row', 0);
+		showhide_div('wireguard_peer_key_row', 0);
+		showhide_div('wireguard_peer_allowed_row', 0);
+		showhide_div('wireguard_nat_row', 0);
+		showhide_div('wireguard_hint_row', 0);
+	}
 
 	if (document.form.smartdns_port.value == "")
 		document.form.smartdns_port.value = "6053";
@@ -134,6 +148,21 @@ function initial(){
 	}
 	if (document.form.porkbun_interval.value == "")
 		document.form.porkbun_interval.value = "5";
+	if (document.form.wireguard_port.value == "")
+		document.form.wireguard_port.value = "51820";
+	if (document.form.wireguard_address.value == "")
+		document.form.wireguard_address.value = "10.10.0.1/24";
+	if (document.form.wireguard_peer_allowed_ips.value == "")
+		document.form.wireguard_peer_allowed_ips.value = "10.10.0.2/32";
+	if (document.getElementById("wireguard_key_saved")) {
+		if (document.form.wireguard_has_key.value == "1") {
+			document.getElementById("wireguard_key_saved").style.display = "";
+			document.getElementById("wireguard_key_empty").style.display = "none";
+		} else {
+			document.getElementById("wireguard_key_saved").style.display = "none";
+			document.getElementById("wireguard_key_empty").style.display = "";
+		}
+	}
 	
 	if(!found_app_napt66()){
 		showhide_div('div_napt66', 0);
@@ -213,6 +242,26 @@ function validForm(){
 		}
 		if(!validate_range(document.form.porkbun_interval, 1, 1440))
 			return false;
+	}
+
+	if(document.form.wireguard_enable.value == "1"){
+		if(!validate_range(document.form.wireguard_port, 1, 65535))
+			return false;
+		if(!/^\d{1,3}(\.\d{1,3}){3}\/([1-9]|[12][0-9]|3[0-2])$/.test(document.form.wireguard_address.value)){
+			alert("WireGuard interface address must be IPv4/CIDR, e.g. 10.10.0.1/24.");
+			document.form.wireguard_address.focus();
+			return false;
+		}
+		if(document.form.wireguard_peer_public_key.value.replace(/\s/g, "") == ""){
+			alert("WireGuard client public key is required.");
+			document.form.wireguard_peer_public_key.focus();
+			return false;
+		}
+		if(document.form.wireguard_peer_allowed_ips.value.replace(/\s/g, "") == ""){
+			alert("WireGuard client allowed IPs is required.");
+			document.form.wireguard_peer_allowed_ips.focus();
+			return false;
+		}
 	}
 
 	return true;
@@ -733,6 +782,71 @@ function on_ttyd_link(){
                                         <tr id="porkbun_hint_row">
                                             <th></th>
                                             <td><div style="color:#888;"><#Adm_Svc_porkbun_hint#></div></td>
+                                        </tr>
+
+                                        <tr id="div_wireguard">
+                                            <th><#Adm_Svc_wireguard#></th>
+                                            <td>
+                                                <div class="main_itoggle">
+                                                    <div id="wireguard_enable_on_of">
+                                                        <input type="checkbox" id="wireguard_enable_fake" <% nvram_match_x("", "wireguard_enable", "1", "value=1 checked"); %><% nvram_match_x("", "wireguard_enable", "0", "value=0"); %>>
+                                                    </div>
+                                                </div>
+                                                <div style="position: absolute; margin-left: -10000px;">
+                                                    <input type="radio" name="wireguard_enable" id="wireguard_enable_1" class="input" value="1" <% nvram_match_x("", "wireguard_enable", "1", "checked"); %>/><#checkbox_Yes#>
+                                                    <input type="radio" name="wireguard_enable" id="wireguard_enable_0" class="input" value="0" <% nvram_match_x("", "wireguard_enable", "0", "checked"); %>/><#checkbox_No#>
+                                                    <input type="hidden" name="wireguard_has_key" value="<% nvram_get_x("","wireguard_has_key"); %>" />
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr id="wireguard_key_status_row">
+                                            <th><#Adm_Svc_wireguard_key_status#></th>
+                                            <td>
+                                                <span id="wireguard_key_saved" style="display:none"><#Adm_Svc_wireguard_key_saved#></span>
+                                                <span id="wireguard_key_empty" style="display:none"><#Adm_Svc_wireguard_key_empty#></span>
+                                            </td>
+                                        </tr>
+                                        <tr id="wireguard_private_key_row">
+                                            <th><#Adm_Svc_wireguard_private_key#></th>
+                                            <td><input type="password" maxlength="64" class="input" size="50" name="wireguard_private_key_new" style="width: 380px" value="" placeholder="<#Adm_Svc_wireguard_leave_blank#>" /></td>
+                                        </tr>
+                                        <tr id="wireguard_server_pubkey_row">
+                                            <th><#Adm_Svc_wireguard_server_pubkey#></th>
+                                            <td><input type="text" maxlength="64" class="input" size="50" name="wireguard_server_pubkey" style="width: 380px" value="<% nvram_get_x("","wireguard_server_pubkey"); %>" readonly /></td>
+                                        </tr>
+                                        <tr id="wireguard_port_row">
+                                            <th><#Adm_Svc_wireguard_port#></th>
+                                            <td><input type="text" maxlength="5" class="input" size="15" name="wireguard_port" style="width: 145px" value="<% nvram_get_x("","wireguard_port"); %>" /></td>
+                                        </tr>
+                                        <tr id="wireguard_address_row">
+                                            <th><#Adm_Svc_wireguard_address#></th>
+                                            <td><input type="text" maxlength="32" class="input" size="25" name="wireguard_address" style="width: 220px" value="<% nvram_get_x("","wireguard_address"); %>" /></td>
+                                        </tr>
+                                        <tr id="wireguard_peer_key_row">
+                                            <th><#Adm_Svc_wireguard_peer_key#></th>
+                                            <td><input type="text" maxlength="64" class="input" size="50" name="wireguard_peer_public_key" style="width: 380px" value="<% nvram_get_x("","wireguard_peer_public_key"); %>" /></td>
+                                        </tr>
+                                        <tr id="wireguard_peer_allowed_row">
+                                            <th><#Adm_Svc_wireguard_peer_allowed#></th>
+                                            <td><input type="text" maxlength="120" class="input" size="40" name="wireguard_peer_allowed_ips" style="width: 300px" value="<% nvram_get_x("","wireguard_peer_allowed_ips"); %>" /></td>
+                                        </tr>
+                                        <tr id="wireguard_nat_row">
+                                            <th><#Adm_Svc_wireguard_lan_nat#></th>
+                                            <td>
+                                                <div class="main_itoggle">
+                                                    <div id="wireguard_lan_nat_on_of">
+                                                        <input type="checkbox" id="wireguard_lan_nat_fake" <% nvram_match_x("", "wireguard_lan_nat", "1", "value=1 checked"); %><% nvram_match_x("", "wireguard_lan_nat", "0", "value=0"); %>>
+                                                    </div>
+                                                </div>
+                                                <div style="position: absolute; margin-left: -10000px;">
+                                                    <input type="radio" name="wireguard_lan_nat" id="wireguard_lan_nat_1" class="input" value="1" <% nvram_match_x("", "wireguard_lan_nat", "1", "checked"); %>/><#checkbox_Yes#>
+                                                    <input type="radio" name="wireguard_lan_nat" id="wireguard_lan_nat_0" class="input" value="0" <% nvram_match_x("", "wireguard_lan_nat", "0", "checked"); %>/><#checkbox_No#>
+                                                </div>
+                                            </td>
+                                        </tr>
+                                        <tr id="wireguard_hint_row">
+                                            <th></th>
+                                            <td><div style="color:#888;"><#Adm_Svc_wireguard_hint#></div></td>
                                         </tr>
 
                                         <tr id="div_napt66">

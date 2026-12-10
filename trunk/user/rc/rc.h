@@ -555,6 +555,11 @@ void stop_porkbun_ddns(void);
 void start_porkbun_ddns(void);
 void restart_porkbun_ddns(void);
 #endif
+#if defined(APP_WIREGUARD)
+void stop_wireguard(void);
+void start_wireguard(void);
+void restart_wireguard(void);
+#endif
 #if defined(APP_NAPT66)
 void start_napt66(void);
 #endif

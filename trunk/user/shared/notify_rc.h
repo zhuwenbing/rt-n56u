@@ -63,6 +63,7 @@
 #define RCN_RESTART_SCUT		"restart_scutclient"
 #define RCN_RESTART_MENTOHUST	"restart_mentohust"
 #define RCN_RESTART_PORKBUN	"restart_porkbun_ddns"
+#define RCN_RESTART_WIREGUARD	"restart_wireguard"
 #define RCN_RESTART_TTYD		"restart_ttyd"
 #define RCN_RESTART_VLMCSD		"restart_vlmcsd"
 #define RCN_RESTART_SMARTDNS		"restart_smartdns"

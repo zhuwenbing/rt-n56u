@@ -153,6 +153,17 @@
 			{"porkbun_types", "", NULL, EVM_RESTART_PORKBUN},
 			{"porkbun_interval", "", NULL, EVM_RESTART_PORKBUN},
 #endif
+#if defined (APP_WIREGUARD)
+			{"wireguard_enable", "", NULL, EVM_RESTART_WIREGUARD},
+			{"wireguard_port", "", NULL, EVM_RESTART_WIREGUARD},
+			{"wireguard_address", "", NULL, EVM_RESTART_WIREGUARD},
+			{"wireguard_peer_public_key", "", NULL, EVM_RESTART_WIREGUARD},
+			{"wireguard_peer_allowed_ips", "", NULL, EVM_RESTART_WIREGUARD},
+			{"wireguard_lan_nat", "", NULL, EVM_RESTART_WIREGUARD},
+			{"wireguard_private_key_new", "", NULL, EVM_RESTART_WIREGUARD},
+			{"wireguard_has_key", "", NULL, 0},
+			{"wireguard_server_pubkey", "", NULL, 0},
+#endif
 #if defined (APP_NAPT66)
 			{"napt66_enable", "", NULL, FALSE},
 #endif
@@ -1083,6 +1094,9 @@
 #endif
 #if defined(APP_SMARTDNS)
 		{EVM_RESTART_SMARTDNS,	EVT_RESTART_SMARTDNS,		RCN_RESTART_SMARTDNS,	0},
+#endif
+#if defined(APP_WIREGUARD)
+		{EVM_RESTART_WIREGUARD,	EVT_RESTART_WIREGUARD,		RCN_RESTART_WIREGUARD,	0},
 #endif
 #if defined(APP_DNSFORWARDER)
 		{EVM_RESTART_DNSFORWARDER,	EVT_RESTART_DNSFORWARDER,	RCN_RESTART_DNSFORWARDER, 0},

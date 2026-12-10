@@ -1874,5 +1874,18 @@ GfwList=GfwList
 Login=Login
 BTN_SHUTDOWN=Shutdown
 JS_shutdown=You need manually power on after shutdown!!! Continue to shutdown?
+Adm_Svc_wireguard=Enable WireGuard
+Adm_Svc_wireguard_key_status=Server key status
+Adm_Svc_wireguard_key_saved=Saved; leave blank to keep it
+Adm_Svc_wireguard_key_empty=Not set; a key will be generated on save
+Adm_Svc_wireguard_private_key=Server private key
+Adm_Svc_wireguard_leave_blank=Leave blank to keep or auto-generate
+Adm_Svc_wireguard_server_pubkey=Server public key (for clients)
+Adm_Svc_wireguard_port=Listen port (UDP)
+Adm_Svc_wireguard_address=Interface address (IPv4/CIDR)
+Adm_Svc_wireguard_peer_key=Client public key
+Adm_Svc_wireguard_peer_allowed=Client allowed IPs
+Adm_Svc_wireguard_lan_nat=Allow client access to LAN (NAT)
+Adm_Svc_wireguard_hint=This page supports one client. The listen port is opened for IPv4/IPv6 UDP. Use the router's public IPv6 and this port as the client Endpoint; use 10.10.0.0/24 or your LAN subnet in AllowedIPs.
 
 

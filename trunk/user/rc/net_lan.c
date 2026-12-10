@@ -701,6 +701,9 @@ full_restart_lan(void)
 	stop_networkmap();
 	stop_upnp();
 	stop_vpn_server();
+#if defined(APP_WIREGUARD)
+	stop_wireguard();
+#endif
 	stop_dns_dhcpd();
 	stop_lan(is_ap_mode);
 
@@ -744,6 +747,11 @@ full_restart_lan(void)
 			restart_vpn_server();
 		}
 	}
+
+#if defined(APP_WIREGUARD)
+	if (!is_ap_mode)
+		start_wireguard();
+#endif
 
 	/* restart igmpproxy, udpxy, xupnpd */
 	if (!is_wan_err)

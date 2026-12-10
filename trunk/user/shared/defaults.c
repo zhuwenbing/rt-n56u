@@ -570,6 +570,19 @@ struct nvram_pair router_defaults[] = {
 	{ "porkbun_interval", "5" },
 #endif
 
+#if defined(APP_WIREGUARD)
+	/* wireguard */
+	{ "wireguard_enable", "0" },
+	{ "wireguard_port", "51820" },
+	{ "wireguard_address", "10.10.0.1/24" },
+	{ "wireguard_peer_public_key", "" },
+	{ "wireguard_peer_allowed_ips", "10.10.0.2/32" },
+	{ "wireguard_lan_nat", "1" },
+	{ "wireguard_private_key_new", "" },
+	{ "wireguard_has_key", "0" },
+	{ "wireguard_server_pubkey", "" },
+#endif
+
 #if defined(APP_DNSFORWARDER)
 	/* dns-forwarder */
 	{ "dns_forwarder_enable", "0" },
