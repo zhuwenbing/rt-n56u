@@ -35,6 +35,7 @@ $j(document).ready(function() {
 	init_itoggle('porkbun_enable');
 	init_itoggle('wireguard_enable');
 	init_itoggle('wireguard_lan_nat');
+	init_itoggle('wireguard_webui');
 	init_itoggle('napt66_enable');
 	init_itoggle('watchdog_cpu');
 });
@@ -111,6 +112,7 @@ function initial(){
 	}
 
 	if(!found_app_smartdns()){
+		showhide_div('smartdns_section_row', 0);
 		showhide_div('div_smartdns', 0);
 		showhide_div('smartdns_port_row', 0);
 		showhide_div('smartdns_upstream_row', 0);
@@ -119,6 +121,7 @@ function initial(){
 	}
 
 	if(!found_app_porkbun()){
+		showhide_div('porkbun_section_row', 0);
 		showhide_div('div_porkbun', 0);
 		showhide_div('porkbun_key_status_row', 0);
 		showhide_div('porkbun_apikey_row', 0);
@@ -130,6 +133,7 @@ function initial(){
 		showhide_div('porkbun_hint_row', 0);
 	}
 	if(!found_app_wireguard()){
+		showhide_div('wireguard_section_row', 0);
 		showhide_div('div_wireguard', 0);
 		showhide_div('wireguard_key_status_row', 0);
 		showhide_div('wireguard_private_key_row', 0);
@@ -145,6 +149,7 @@ function initial(){
 		showhide_div('wireguard_generate_row', 0);
 		showhide_div('wireguard_client_section_row', 0);
 		showhide_div('wireguard_nat_row', 0);
+		showhide_div('wireguard_webui_row', 0);
 		showhide_div('wireguard_hint_row', 0);
 	}
 
@@ -745,6 +750,15 @@ function on_ttyd_link(){
                                         <tr>
                                             <th colspan="2" style="background-color: #E3E3E3;"><#Adm_System_misc#></th>
                                         </tr>
+                                        <tr id="services_nav_row">
+                                            <th><#Adm_Svc_section_nav#></th>
+                                            <td>
+                                                <a href="#smartdns_section_row">SmartDNS</a> &nbsp;|&nbsp;
+                                                <a href="#porkbun_section_row">Porkbun DDNS</a> &nbsp;|&nbsp;
+                                                <a href="#wireguard_section_row">WireGuard</a> &nbsp;|&nbsp;
+                                                <a href="#other_section_row"><#Adm_Svc_section_other#></a>
+                                            </td>
+                                        </tr>
 										
                                         <tr id="div_vlmcsd">
                                             <th><#Adm_Svc_vlmcsd#></th>
@@ -761,6 +775,12 @@ function on_ttyd_link(){
                                             </td>
                                         </tr>
 
+                                        <tr id="smartdns_section_row">
+                                            <th colspan="2" style="background-color: #EAF2FB; border-left: 4px solid #4A90E2; padding: 8px 12px;">
+                                                <#Adm_Svc_section_smartdns#>
+                                                <div style="color:#666; font-weight:normal; font-size:12px; margin-top:2px;"><#Adm_Svc_section_smartdns_desc#></div>
+                                            </th>
+                                        </tr>
                                         <tr id="div_smartdns">
                                             <th><#Adm_Svc_smartdns#></th>
                                             <td>
@@ -801,6 +821,12 @@ function on_ttyd_link(){
                                             <td><input type="text" maxlength="6" class="input" size="15" name="smartdns_cache" style="width: 145px" value="<% nvram_get_x("","smartdns_cache"); %>" /></td>
                                         </tr>
 
+                                        <tr id="porkbun_section_row">
+                                            <th colspan="2" style="background-color: #EAF2FB; border-left: 4px solid #4A90E2; padding: 8px 12px;">
+                                                <#Adm_Svc_section_porkbun#>
+                                                <div style="color:#666; font-weight:normal; font-size:12px; margin-top:2px;"><#Adm_Svc_section_porkbun_desc#></div>
+                                            </th>
+                                        </tr>
                                         <tr id="div_porkbun">
                                             <th><#Adm_Svc_porkbun#></th>
                                             <td>
@@ -858,6 +884,12 @@ function on_ttyd_link(){
                                             <td><div style="color:#888;"><#Adm_Svc_porkbun_hint#></div></td>
                                         </tr>
 
+                                        <tr id="wireguard_section_row">
+                                            <th colspan="2" style="background-color: #EAF2FB; border-left: 4px solid #4A90E2; padding: 8px 12px;">
+                                                <#Adm_Svc_section_wireguard#>
+                                                <div style="color:#666; font-weight:normal; font-size:12px; margin-top:2px;"><#Adm_Svc_section_wireguard_desc#></div>
+                                            </th>
+                                        </tr>
                                         <tr id="div_wireguard">
                                             <th><#Adm_Svc_wireguard#></th>
                                             <td>
@@ -910,6 +942,21 @@ function on_ttyd_link(){
                                                 </div>
                                             </td>
                                         </tr>
+                                        <tr id="wireguard_webui_row">
+                                            <th><#Adm_Svc_wireguard_webui#></th>
+                                            <td>
+                                                <div class="main_itoggle">
+                                                    <div id="wireguard_webui_on_of">
+                                                        <input type="checkbox" id="wireguard_webui_fake" <% nvram_match_x("", "wireguard_webui", "1", "value=1 checked"); %><% nvram_match_x("", "wireguard_webui", "0", "value=0"); %>>
+                                                    </div>
+                                                </div>
+                                                <div style="position: absolute; margin-left: -10000px;">
+                                                    <input type="radio" name="wireguard_webui" id="wireguard_webui_1" class="input" value="1" <% nvram_match_x("", "wireguard_webui", "1", "checked"); %>/><#checkbox_Yes#>
+                                                    <input type="radio" name="wireguard_webui" id="wireguard_webui_0" class="input" value="0" <% nvram_match_x("", "wireguard_webui", "0", "checked"); %>/><#checkbox_No#>
+                                                </div>
+                                                <div style="color:#888; margin-top:4px;"><#Adm_Svc_wireguard_webui_hint#></div>
+                                            </td>
+                                        </tr>
                                         <tr id="wireguard_client_section_row">
                                             <th colspan="2" style="background-color: #E3E3E3;"><#Adm_Svc_wireguard_client_section#></th>
                                         </tr>
@@ -949,6 +996,12 @@ function on_ttyd_link(){
                                             <td><div style="color:#888;"><#Adm_Svc_wireguard_hint#></div></td>
                                         </tr>
 
+                                        <tr id="other_section_row">
+                                            <th colspan="2" style="background-color: #EAF2FB; border-left: 4px solid #4A90E2; padding: 8px 12px;">
+                                                <#Adm_Svc_section_other#>
+                                                <div style="color:#666; font-weight:normal; font-size:12px; margin-top:2px;"><#Adm_Svc_section_other_desc#></div>
+                                            </th>
+                                        </tr>
                                         <tr id="div_napt66">
                                             <th><#Adm_Svc_napt66#></th>
                                             <td>

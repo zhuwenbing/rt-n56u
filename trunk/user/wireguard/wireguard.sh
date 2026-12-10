@@ -62,6 +62,7 @@ cleanup_firewall() {
 
 	have_cmd iptables && {
 		delete_rule iptables -D INPUT -p udp --dport "$old_port" -j ACCEPT
+		delete_rule iptables -D INPUT -i "$WG_IF" -p tcp --dport 80 -j ACCEPT
 		delete_rule iptables -D FORWARD -i "$WG_IF" -o "$LAN_IF" -j ACCEPT
 		delete_rule iptables -D FORWARD -i "$LAN_IF" -o "$WG_IF" -m state --state RELATED,ESTABLISHED -j ACCEPT
 		delete_rule iptables -t nat -D POSTROUTING -s "$old_net" -o "$LAN_IF" -j MASQUERADE
@@ -187,12 +188,17 @@ wireguard_network() {
 }
 
 setup_firewall() {
-	local net
+	local net webui
 
 	net=$(wireguard_network "$ADDRESS")
+	webui=$(cfg wireguard_webui)
+	[ -n "$webui" ] || webui=1
 
 	if have_cmd iptables; then
 		iptables -I INPUT 1 -p udp --dport "$PORT" -j ACCEPT
+		if [ "$webui" = "1" ]; then
+			iptables -I INPUT 1 -i "$WG_IF" -p tcp --dport 80 -j ACCEPT
+		fi
 		iptables -I FORWARD 1 -i "$WG_IF" -o "$LAN_IF" -j ACCEPT
 		iptables -I FORWARD 1 -i "$LAN_IF" -o "$WG_IF" -m state --state RELATED,ESTABLISHED -j ACCEPT
 		if [ "$LAN_NAT" = "1" ]; then

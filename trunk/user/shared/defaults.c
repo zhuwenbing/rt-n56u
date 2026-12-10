@@ -581,6 +581,7 @@ struct nvram_pair router_defaults[] = {
 	{ "wireguard_endpoint", "" },
 	{ "wireguard_client_dns", "" },
 	{ "wireguard_lan_nat", "1" },
+	{ "wireguard_webui", "1" },
 	{ "wireguard_private_key_new", "" },
 	{ "wireguard_has_key", "0" },
 	{ "wireguard_server_pubkey", "" },

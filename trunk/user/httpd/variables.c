@@ -163,6 +163,7 @@
 			{"wireguard_endpoint", "", NULL, 0},
 			{"wireguard_client_dns", "", NULL, 0},
 			{"wireguard_lan_nat", "", NULL, EVM_RESTART_WIREGUARD},
+			{"wireguard_webui", "", NULL, EVM_RESTART_WIREGUARD},
 			{"wireguard_private_key_new", "", NULL, EVM_RESTART_WIREGUARD},
 			{"wireguard_has_key", "", NULL, 0},
 			{"wireguard_server_pubkey", "", NULL, 0},
