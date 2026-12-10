@@ -1901,6 +1901,21 @@ Adm_Svc_wireguard_address=接口地址（IPv4/CIDR）
 Adm_Svc_wireguard_peer_key=客户端公钥
 Adm_Svc_wireguard_peer_allowed=客户端允许 IP
 Adm_Svc_wireguard_lan_nat=允许客户端访问局域网（NAT）
-Adm_Svc_wireguard_hint=当前只支持一个客户端；监听端口会自动放行 IPv4/IPv6 UDP。客户端配置中的 Endpoint 使用路由器的公网 IPv6 和该端口，AllowedIPs 建议填写 10.10.0.0/24 或需要访问的局域网网段。
+Adm_Svc_wireguard_client_section=客户端配置
+Adm_Svc_wireguard_client_address=客户端隧道地址（IPv4/CIDR）
+Adm_Svc_wireguard_client_allowed=客户端可访问网络（逗号分隔）
+Adm_Svc_wireguard_endpoint=连接地址（DDNS 主机名或 IPv6）
+Adm_Svc_wireguard_dns=DNS（可选）
+Adm_Svc_wireguard_client_status=当前客户端
+Adm_Svc_wireguard_client_saved=已配置客户端公钥
+Adm_Svc_wireguard_client_empty=尚未配置客户端
+Adm_Svc_wireguard_generate=生成并下载客户端配置
+Adm_Svc_wireguard_generating=正在生成...
+Adm_Svc_wireguard_generate_confirm=重新生成会替换当前客户端，旧配置立即失效，继续？
+Adm_Svc_wireguard_generate_failed=客户端配置生成失败，请检查设置和日志。
+Adm_Svc_wireguard_endpoint_required=请先填写连接地址。
+Adm_Svc_wireguard_allowed_required=请填写客户端可访问网络。
+Adm_Svc_wireguard_manual_key=手动填写客户端公钥（高级）
+Adm_Svc_wireguard_hint=当前只支持一个客户端。客户端私钥只在生成时下载一次，不保存在路由器；重新生成会替换旧客户端。连接地址只填 DDNS 主机名或 IPv6，不要带端口；修改端口、地址或网络后请先应用设置再生成。
 
 

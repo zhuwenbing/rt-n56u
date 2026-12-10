@@ -1886,6 +1886,21 @@ Adm_Svc_wireguard_address=Interface address (IPv4/CIDR)
 Adm_Svc_wireguard_peer_key=Client public key
 Adm_Svc_wireguard_peer_allowed=Client allowed IPs
 Adm_Svc_wireguard_lan_nat=Allow client access to LAN (NAT)
-Adm_Svc_wireguard_hint=This page supports one client. The listen port is opened for IPv4/IPv6 UDP. Use the router's public IPv6 and this port as the client Endpoint; use 10.10.0.0/24 or your LAN subnet in AllowedIPs.
+Adm_Svc_wireguard_client_section=Client configuration
+Adm_Svc_wireguard_client_address=Client tunnel address (IPv4/CIDR)
+Adm_Svc_wireguard_client_allowed=Client allowed networks (comma separated)
+Adm_Svc_wireguard_endpoint=Endpoint (DDNS hostname or IPv6)
+Adm_Svc_wireguard_dns=DNS (optional)
+Adm_Svc_wireguard_client_status=Current client
+Adm_Svc_wireguard_client_saved=Client public key configured
+Adm_Svc_wireguard_client_empty=No client configured
+Adm_Svc_wireguard_generate=Generate and download client config
+Adm_Svc_wireguard_generating=Generating...
+Adm_Svc_wireguard_generate_confirm=Regenerating replaces the current client and invalidates its old config. Continue?
+Adm_Svc_wireguard_generate_failed=Failed to generate client config. Check the settings and logs.
+Adm_Svc_wireguard_endpoint_required=Please enter the endpoint first.
+Adm_Svc_wireguard_allowed_required=Please enter the client allowed networks.
+Adm_Svc_wireguard_manual_key=Manual client public key (advanced)
+Adm_Svc_wireguard_hint=This page supports one client. The client private key is downloaded once and is not stored on the router; regenerating replaces the old client. Enter only a DDNS hostname or IPv6 without a port. Apply settings before generating.
 
 

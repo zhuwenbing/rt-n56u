@@ -123,6 +123,12 @@ function initial(){
 		showhide_div('wireguard_address_row', 0);
 		showhide_div('wireguard_peer_key_row', 0);
 		showhide_div('wireguard_peer_allowed_row', 0);
+		showhide_div('wireguard_client_allowed_row', 0);
+		showhide_div('wireguard_endpoint_row', 0);
+		showhide_div('wireguard_client_dns_row', 0);
+		showhide_div('wireguard_client_status_row', 0);
+		showhide_div('wireguard_generate_row', 0);
+		showhide_div('wireguard_client_section_row', 0);
 		showhide_div('wireguard_nat_row', 0);
 		showhide_div('wireguard_hint_row', 0);
 	}
@@ -154,6 +160,8 @@ function initial(){
 		document.form.wireguard_address.value = "10.10.0.1/24";
 	if (document.form.wireguard_peer_allowed_ips.value == "")
 		document.form.wireguard_peer_allowed_ips.value = "10.10.0.2/32";
+	if (document.form.wireguard_client_allowed_ips.value == "")
+		document.form.wireguard_client_allowed_ips.value = "10.10.0.0/24";
 	if (document.getElementById("wireguard_key_saved")) {
 		if (document.form.wireguard_has_key.value == "1") {
 			document.getElementById("wireguard_key_saved").style.display = "";
@@ -161,6 +169,15 @@ function initial(){
 		} else {
 			document.getElementById("wireguard_key_saved").style.display = "none";
 			document.getElementById("wireguard_key_empty").style.display = "";
+		}
+	}
+	if (document.getElementById("wireguard_client_saved")) {
+		if (document.form.wireguard_peer_public_key.value.replace(/\s/g, "") != "") {
+			document.getElementById("wireguard_client_saved").style.display = "";
+			document.getElementById("wireguard_client_empty").style.display = "none";
+		} else {
+			document.getElementById("wireguard_client_saved").style.display = "none";
+			document.getElementById("wireguard_client_empty").style.display = "";
 		}
 	}
 	
@@ -252,19 +269,61 @@ function validForm(){
 			document.form.wireguard_address.focus();
 			return false;
 		}
-		if(document.form.wireguard_peer_public_key.value.replace(/\s/g, "") == ""){
-			alert("WireGuard client public key is required.");
-			document.form.wireguard_peer_public_key.focus();
+		if(!/^\d{1,3}(\.\d{1,3}){3}\/([1-9]|[12][0-9]|3[0-2])$/.test(document.form.wireguard_peer_allowed_ips.value)){
+			alert("WireGuard client address must be IPv4/CIDR, e.g. 10.10.0.2/32.");
+			document.form.wireguard_peer_allowed_ips.focus();
 			return false;
 		}
-		if(document.form.wireguard_peer_allowed_ips.value.replace(/\s/g, "") == ""){
+		if(document.form.wireguard_client_allowed_ips.value.replace(/\s/g, "") == ""){
 			alert("WireGuard client allowed IPs is required.");
-			document.form.wireguard_peer_allowed_ips.focus();
+			document.form.wireguard_client_allowed_ips.focus();
 			return false;
 		}
 	}
 
 	return true;
+}
+
+function generate_wireguard_client(){
+	var endpoint = document.form.wireguard_endpoint.value.replace(/\s/g, "");
+	if(endpoint == ""){
+		alert("<#Adm_Svc_wireguard_endpoint_required#>");
+		document.form.wireguard_endpoint.focus();
+		return;
+	}
+	if(document.form.wireguard_client_allowed_ips.value.replace(/\s/g, "") == ""){
+		alert("<#Adm_Svc_wireguard_allowed_required#>");
+		document.form.wireguard_client_allowed_ips.focus();
+		return;
+	}
+	if(!confirm("<#Adm_Svc_wireguard_generate_confirm#>"))
+		return;
+
+	var btn = document.getElementById("wireguard_gen_btn");
+	btn.disabled = true;
+	btn.value = "<#Adm_Svc_wireguard_generating#>";
+	$j.ajax({
+		type: "post",
+		url: "/apply.cgi",
+		data: { action_mode: " ExportConfWGClient " },
+		dataType: "json",
+		success: function(response) {
+			var sys_result = (response != null && typeof response === 'object' && "sys_result" in response)
+				? response.sys_result : -1;
+			if(sys_result == 0){
+				location.href = "wireguard.conf";
+				return;
+			}
+			alert("<#Adm_Svc_wireguard_generate_failed#>");
+			btn.disabled = false;
+			btn.value = "<#Adm_Svc_wireguard_generate#>";
+		},
+		error: function() {
+			alert("<#Adm_Svc_wireguard_generate_failed#>");
+			btn.disabled = false;
+			btn.value = "<#Adm_Svc_wireguard_generate#>";
+		}
+	});
 }
 
 function done_validating(action){
@@ -822,14 +881,6 @@ function on_ttyd_link(){
                                             <th><#Adm_Svc_wireguard_address#></th>
                                             <td><input type="text" maxlength="32" class="input" size="25" name="wireguard_address" style="width: 220px" value="<% nvram_get_x("","wireguard_address"); %>" /></td>
                                         </tr>
-                                        <tr id="wireguard_peer_key_row">
-                                            <th><#Adm_Svc_wireguard_peer_key#></th>
-                                            <td><input type="text" maxlength="64" class="input" size="50" name="wireguard_peer_public_key" style="width: 380px" value="<% nvram_get_x("","wireguard_peer_public_key"); %>" /></td>
-                                        </tr>
-                                        <tr id="wireguard_peer_allowed_row">
-                                            <th><#Adm_Svc_wireguard_peer_allowed#></th>
-                                            <td><input type="text" maxlength="120" class="input" size="40" name="wireguard_peer_allowed_ips" style="width: 300px" value="<% nvram_get_x("","wireguard_peer_allowed_ips"); %>" /></td>
-                                        </tr>
                                         <tr id="wireguard_nat_row">
                                             <th><#Adm_Svc_wireguard_lan_nat#></th>
                                             <td>
@@ -843,6 +894,40 @@ function on_ttyd_link(){
                                                     <input type="radio" name="wireguard_lan_nat" id="wireguard_lan_nat_0" class="input" value="0" <% nvram_match_x("", "wireguard_lan_nat", "0", "checked"); %>/><#checkbox_No#>
                                                 </div>
                                             </td>
+                                        </tr>
+                                        <tr id="wireguard_client_section_row">
+                                            <th colspan="2" style="background-color: #E3E3E3;"><#Adm_Svc_wireguard_client_section#></th>
+                                        </tr>
+                                        <tr id="wireguard_peer_allowed_row">
+                                            <th><#Adm_Svc_wireguard_client_address#></th>
+                                            <td><input type="text" maxlength="32" class="input" size="25" name="wireguard_peer_allowed_ips" style="width: 220px" value="<% nvram_get_x("","wireguard_peer_allowed_ips"); %>" /></td>
+                                        </tr>
+                                        <tr id="wireguard_client_allowed_row">
+                                            <th><#Adm_Svc_wireguard_client_allowed#></th>
+                                            <td><input type="text" maxlength="200" class="input" size="50" name="wireguard_client_allowed_ips" style="width: 380px" value="<% nvram_get_x("","wireguard_client_allowed_ips"); %>" /></td>
+                                        </tr>
+                                        <tr id="wireguard_endpoint_row">
+                                            <th><#Adm_Svc_wireguard_endpoint#></th>
+                                            <td><input type="text" maxlength="120" class="input" size="30" name="wireguard_endpoint" style="width: 260px" value="<% nvram_get_x("","wireguard_endpoint"); %>" placeholder="vpn.example.com" /></td>
+                                        </tr>
+                                        <tr id="wireguard_client_dns_row">
+                                            <th><#Adm_Svc_wireguard_dns#></th>
+                                            <td><input type="text" maxlength="120" class="input" size="30" name="wireguard_client_dns" style="width: 260px" value="<% nvram_get_x("","wireguard_client_dns"); %>" placeholder="192.168.2.1" /></td>
+                                        </tr>
+                                        <tr id="wireguard_client_status_row">
+                                            <th><#Adm_Svc_wireguard_client_status#></th>
+                                            <td>
+                                                <span id="wireguard_client_saved" style="display:none"><#Adm_Svc_wireguard_client_saved#></span>
+                                                <span id="wireguard_client_empty" style="display:none"><#Adm_Svc_wireguard_client_empty#></span>
+                                            </td>
+                                        </tr>
+                                        <tr id="wireguard_generate_row">
+                                            <th></th>
+                                            <td><input type="button" id="wireguard_gen_btn" class="btn" style="width: 210px; outline:0" onclick="generate_wireguard_client();" value="<#Adm_Svc_wireguard_generate#>" /></td>
+                                        </tr>
+                                        <tr id="wireguard_peer_key_row">
+                                            <th><#Adm_Svc_wireguard_manual_key#></th>
+                                            <td><input type="text" maxlength="64" class="input" size="50" name="wireguard_peer_public_key" style="width: 380px" value="<% nvram_get_x("","wireguard_peer_public_key"); %>" /></td>
                                         </tr>
                                         <tr id="wireguard_hint_row">
                                             <th></th>
