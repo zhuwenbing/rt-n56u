@@ -55,10 +55,10 @@ start_smartdns() {
 		echo "cache-size $cache"
 		echo "prefetch-domain yes"
 		echo "serve-expired yes"
-		echo "log-level info"
+		echo "log-level error"
 		echo "log-file /tmp/smartdns.log"
-		echo "log-size 128k"
-		echo "log-num 2"
+		echo "log-size 32k"
+		echo "log-num 1"
 		case "$(nvram get smartdns_tls_mode)" in
 		1)
 			echo "server 223.5.5.5 -bootstrap-dns"
@@ -93,7 +93,6 @@ start_smartdns() {
 	if pidof smartdns >/dev/null 2>&1; then
 		touch "$FLAG"
 		start_watchdog
-		logger -st smartdns "started on 127.0.0.1:$port"
 	else
 		stop_watchdog
 		rm -f "$FLAG"
@@ -106,7 +105,6 @@ stop_smartdns() {
 	stop_watchdog
 	killall -q smartdns 2>/dev/null
 	rm -f "$FLAG"
-	logger -st smartdns "stopped"
 }
 
 case "$1" in
