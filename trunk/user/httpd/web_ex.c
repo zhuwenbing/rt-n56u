@@ -3272,8 +3272,11 @@ apply_cgi(const char *url, webs_t wp)
 #if defined(APP_WIREGUARD)
 		if (get_login_safe())
 			sys_result = doSystem("/usr/bin/wireguard.sh export-client");
-#endif
+		websWrite(wp, "{\"sys_result\": %d, \"client_public_key\": \"%s\"}",
+			sys_result, sys_result == 0 ? nvram_safe_get("wireguard_peer_public_key") : "");
+#else
 		websWrite(wp, "{\"sys_result\": %d}", sys_result);
+#endif
 		return 0;
 	}
 	else if (!strcmp(value, " CreateCertOVPNS "))

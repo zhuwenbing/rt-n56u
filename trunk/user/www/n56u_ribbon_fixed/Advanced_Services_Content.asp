@@ -49,6 +49,21 @@ var http_proto = '<% nvram_get_x("", "http_proto"); %>';
 var http_port = '<% nvram_get_x("", "http_lanport"); %>';
 var https_port = '<% nvram_get_x("", "https_lport"); %>';
 
+function set_wireguard_client_status(pubkey){
+	var key = (pubkey || "").replace(/\s/g, "");
+	var saved = document.getElementById("wireguard_client_saved");
+	var empty = document.getElementById("wireguard_client_empty");
+	if (!saved || !empty)
+		return;
+	if (key != "") {
+		saved.style.display = "";
+		empty.style.display = "none";
+	} else {
+		saved.style.display = "none";
+		empty.style.display = "";
+	}
+}
+
 function initial(){
 	show_banner(1);
 	show_menu(5,7,2);
@@ -171,15 +186,7 @@ function initial(){
 			document.getElementById("wireguard_key_empty").style.display = "";
 		}
 	}
-	if (document.getElementById("wireguard_client_saved")) {
-		if (document.form.wireguard_peer_public_key.value.replace(/\s/g, "") != "") {
-			document.getElementById("wireguard_client_saved").style.display = "";
-			document.getElementById("wireguard_client_empty").style.display = "none";
-		} else {
-			document.getElementById("wireguard_client_saved").style.display = "none";
-			document.getElementById("wireguard_client_empty").style.display = "";
-		}
-	}
+	set_wireguard_client_status(document.form.wireguard_peer_public_key.value);
 	
 	if(!found_app_napt66()){
 		showhide_div('div_napt66', 0);
@@ -311,6 +318,14 @@ function generate_wireguard_client(){
 			var sys_result = (response != null && typeof response === 'object' && "sys_result" in response)
 				? response.sys_result : -1;
 			if(sys_result == 0){
+				var pubkey = (response != null && typeof response === 'object' && response.client_public_key)
+					? response.client_public_key : "";
+				if(pubkey != ""){
+					document.form.wireguard_peer_public_key.value = pubkey;
+					set_wireguard_client_status(pubkey);
+				}
+				btn.disabled = false;
+				btn.value = "<#Adm_Svc_wireguard_generate#>";
 				location.href = "wireguard.conf";
 				return;
 			}
