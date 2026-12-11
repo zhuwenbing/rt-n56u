@@ -807,6 +807,11 @@ restart_firewall(void)
 	/* re-build iptables rules */
 	start_firewall_ex();
 
+#if defined(APP_WIREGUARD)
+	if (nvram_get_int("wireguard_enable") == 1)
+		eval("/usr/bin/wireguard.sh", "firewall");
+#endif
+
 	/* update UPnP forwards from lease file */
 	update_upnp();
 }

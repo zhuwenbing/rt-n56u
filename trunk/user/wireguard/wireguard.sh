@@ -417,6 +417,17 @@ export_client() {
 	return 0
 }
 
+refresh_firewall() {
+	[ "$(cfg wireguard_enable)" = "1" ] || return 0
+
+	if ip link show "$WG_IF" >/dev/null 2>&1; then
+		cleanup_firewall
+		setup_firewall
+	else
+		start_wireguard
+	fi
+}
+
 case "$1" in
 	start)
 		start_wireguard
@@ -428,6 +439,9 @@ case "$1" in
 		stop_wireguard
 		start_wireguard
 		;;
+	firewall)
+		refresh_firewall
+		;;
 	export-client)
 		export_client
 		;;
@@ -435,7 +449,7 @@ case "$1" in
 		"$WG" show "$WG_IF" 2>/dev/null
 		;;
 	*)
-		echo "Usage: $0 {start|stop|restart|export-client|status}" >&2
+		echo "Usage: $0 {start|stop|restart|firewall|export-client|status}" >&2
 		exit 1
 		;;
 esac
