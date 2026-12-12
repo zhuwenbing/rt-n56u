@@ -246,6 +246,10 @@ start_wireguard() {
 		return 1
 	}
 	[ -n "$peer_key" ] || log "no client peer configured"
+	if ip link show "$WG_IF" >/dev/null 2>&1 && [ -f "$PID_FILE" ]; then
+		log "already running on $WG_IF"
+		return 0
+	fi
 	log "starting on UDP $port, address $address"
 
 	save_key || {

@@ -36,6 +36,13 @@ start_watchdog() {
 start_smartdns() {
 	[ "$(nvram get smartdns_enable)" = "1" ] || { stop_watchdog; rm -f "$FLAG"; logger -st smartdns "disabled"; return 0; }
 
+	if pidof smartdns >/dev/null 2>&1; then
+		touch "$FLAG"
+		start_watchdog
+		logger -st smartdns "already running"
+		return 0
+	fi
+
 	killall -q smartdns 2>/dev/null
 	i=0
 	while pidof smartdns >/dev/null 2>&1 && [ "$i" -lt 5 ]; do
@@ -130,10 +137,15 @@ start_smartdns() {
 }
 
 stop_smartdns() {
+	local was_running
+	was_running=0
+	if pidof smartdns >/dev/null 2>&1 || [ -f "$WD_PID" ]; then
+		was_running=1
+	fi
 	stop_watchdog
 	killall -q smartdns 2>/dev/null
 	rm -f "$FLAG"
-	logger -st smartdns "stopped"
+	[ "$was_running" = "1" ] && logger -st smartdns "stopped"
 }
 
 case "$1" in

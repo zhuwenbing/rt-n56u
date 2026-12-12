@@ -382,12 +382,17 @@ void restart_smartdns(void){
 #endif
 #if defined(APP_PORKBUN_DDNS)
 void stop_porkbun_ddns(void){
+	logmessage("porkbun-ddns", "stopping");
 	eval("/usr/bin/porkbun-ddns.sh","stop");
 }
 
 void start_porkbun_ddns(void){
-	if (nvram_get_int("porkbun_enable") == 1)
+	if (nvram_get_int("porkbun_enable") == 1) {
+		logmessage("porkbun-ddns", "starting");
 		eval("/usr/bin/porkbun-ddns.sh","start");
+	} else {
+		logmessage("porkbun-ddns", "disabled");
+	}
 }
 
 void restart_porkbun_ddns(void){
