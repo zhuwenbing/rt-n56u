@@ -3,6 +3,7 @@
 CONF=/tmp/smartdns.conf
 FLAG=/tmp/smartdns.up
 WD_PID=/tmp/smartdns_watchdog.pid
+START_LOG=/tmp/smartdns.start.log
 
 stop_watchdog() {
 	if [ -f "$WD_PID" ]; then
@@ -36,6 +37,16 @@ start_smartdns() {
 	[ "$(nvram get smartdns_enable)" = "1" ] || { stop_watchdog; rm -f "$FLAG"; logger -st smartdns "disabled"; return 0; }
 
 	killall -q smartdns 2>/dev/null
+	i=0
+	while pidof smartdns >/dev/null 2>&1 && [ "$i" -lt 5 ]; do
+		sleep 1
+		i=$((i + 1))
+	done
+	if pidof smartdns >/dev/null 2>&1; then
+		logger -st smartdns "old process did not exit, killing"
+		killall -9 smartdns 2>/dev/null
+		sleep 1
+	fi
 
 	port=$(nvram get smartdns_port)
 	case "$port" in ''|*[!0-9]*) port=6053 ;; esac
@@ -87,17 +98,33 @@ start_smartdns() {
 		esac
 	} > "$CONF"
 
-	/usr/bin/smartdns -c "$CONF" &
-	sleep 1
+	echo "--- $(date '+%F %T') starting smartdns on port $port ---" >>"$START_LOG"
+	/usr/bin/smartdns -c "$CONF" >>"$START_LOG" 2>&1 &
+	sleep 2
 
 	if pidof smartdns >/dev/null 2>&1; then
 		touch "$FLAG"
 		start_watchdog
 		logger -st smartdns "started on port $port"
 	else
+		logger -st smartdns "start failed, retrying in 2 seconds"
+		sleep 2
+		echo "--- $(date '+%F %T') retry starting smartdns on port $port ---" >>"$START_LOG"
+		/usr/bin/smartdns -c "$CONF" >>"$START_LOG" 2>&1 &
+		sleep 2
+		if pidof smartdns >/dev/null 2>&1; then
+			touch "$FLAG"
+			start_watchdog
+			logger -st smartdns "started on port $port after retry"
+			return 0
+		fi
+
 		stop_watchdog
 		rm -f "$FLAG"
-		logger -st smartdns "start failed, see /tmp/smartdns.log"
+		logger -st smartdns "start failed, see $START_LOG"
+		tail -n 10 "$START_LOG" 2>/dev/null | while IFS= read -r line; do
+			[ -n "$line" ] && logger -st smartdns "startup: $line"
+		done
 		return 1
 	fi
 }
