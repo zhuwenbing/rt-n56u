@@ -241,6 +241,7 @@ start_wireguard() {
 		return 1
 	}
 	[ -n "$peer_key" ] || log "no client peer configured"
+	log "starting on UDP $port, address $address"
 
 	save_key || {
 		log "failed to prepare server key"
@@ -302,11 +303,17 @@ start_wireguard() {
 		stop_wireguard
 		return 1
 	}
+	if [ -n "$peer_key" ]; then
+		log "client peer configured on $WG_IF"
+	else
+		log "waiting for client peer on $WG_IF"
+	fi
 
 	PORT=$port
 	ADDRESS=$address
 	LAN_NAT=$nat
 	echo "$PORT" > "$PORT_FILE"
+	log "applying firewall rules"
 	setup_firewall
 	log "started on UDP $PORT"
 	return 0
@@ -421,9 +428,11 @@ refresh_firewall() {
 	[ "$(cfg wireguard_enable)" = "1" ] || return 0
 
 	if ip link show "$WG_IF" >/dev/null 2>&1; then
+		log "refreshing firewall rules"
 		cleanup_firewall
 		setup_firewall
 	else
+		log "interface missing, starting"
 		start_wireguard
 	fi
 }

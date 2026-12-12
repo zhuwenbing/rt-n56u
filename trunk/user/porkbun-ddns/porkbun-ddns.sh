@@ -242,7 +242,7 @@ run_loop() {
 }
 
 start() {
-	[ "$(cfg porkbun_enable)" = "1" ] || exit 0
+	[ "$(cfg porkbun_enable)" = "1" ] || { log "disabled"; exit 0; }
 	save_new_secrets
 	load_secrets
 	domain=$(trim "$(cfg porkbun_domain)")
@@ -273,6 +273,8 @@ stop() {
 		[ -n "$pid" ] && kill "$pid" 2>/dev/null
 		rm -f "$PID"
 		log "stopped"
+	else
+		log "stopped (not running)"
 	fi
 }
 

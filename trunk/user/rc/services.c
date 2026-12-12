@@ -629,9 +629,6 @@ start_services_once(int is_ap_mode)
 	start_sshd();
 #endif
 	start_vpn_server();
-#if defined (APP_WIREGUARD)
-	start_wireguard();
-#endif
 	start_watchdog();
 	start_infosvr();
 

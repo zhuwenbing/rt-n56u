@@ -33,7 +33,7 @@ start_watchdog() {
 }
 
 start_smartdns() {
-	[ "$(nvram get smartdns_enable)" = "1" ] || { stop_watchdog; rm -f "$FLAG"; return 0; }
+	[ "$(nvram get smartdns_enable)" = "1" ] || { stop_watchdog; rm -f "$FLAG"; logger -st smartdns "disabled"; return 0; }
 
 	killall -q smartdns 2>/dev/null
 
@@ -93,6 +93,7 @@ start_smartdns() {
 	if pidof smartdns >/dev/null 2>&1; then
 		touch "$FLAG"
 		start_watchdog
+		logger -st smartdns "started on port $port"
 	else
 		stop_watchdog
 		rm -f "$FLAG"
@@ -105,6 +106,7 @@ stop_smartdns() {
 	stop_watchdog
 	killall -q smartdns 2>/dev/null
 	rm -f "$FLAG"
+	logger -st smartdns "stopped"
 }
 
 case "$1" in
