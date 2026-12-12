@@ -954,7 +954,7 @@ init_router(void)
 		restart_crond();
 	}
 #if defined(APP_WIREGUARD)
-	start_wireguard();
+	eval("/usr/bin/wireguard.sh", "ensure");
 #endif
 	// system ready
 	system("/etc/storage/started_script.sh &");
@@ -1449,10 +1449,6 @@ handle_notifications(void)
 		else if (strcmp(entry->d_name, "restart_firewall_wan") == 0)
 		{
 			restart_firewall();
-#if defined(APP_WIREGUARD)
-			if (nvram_get_int("wireguard_enable") == 1)
-				restart_wireguard();
-#endif
 		}
 		else if (strcmp(entry->d_name, RCN_RESTART_NTPC) == 0)
 		{

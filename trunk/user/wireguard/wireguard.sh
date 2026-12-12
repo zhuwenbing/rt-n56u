@@ -74,13 +74,18 @@ cleanup_firewall() {
 }
 
 stop_wireguard() {
-	local pid
+	local pid was_running
 
+	was_running=0
 	if [ -f "$PID_FILE" ]; then
 		pid=$(cat "$PID_FILE" 2>/dev/null)
+		[ -n "$pid" ] && was_running=1
 		[ -n "$pid" ] && kill "$pid" 2>/dev/null
 		sleep 1
 		[ -n "$pid" ] && kill -9 "$pid" 2>/dev/null
+	fi
+	if pidof wireguard >/dev/null 2>&1 || ip link show "$WG_IF" >/dev/null 2>&1; then
+		was_running=1
 	fi
 
 	killall -q wireguard 2>/dev/null
@@ -88,7 +93,7 @@ stop_wireguard() {
 	cleanup_firewall
 	rm -f "$PID_FILE" "$PORT_FILE"
 
-	log "stopped"
+	[ "$was_running" = "1" ] && log "stopped"
 }
 
 save_key() {
@@ -424,6 +429,21 @@ export_client() {
 	return 0
 }
 
+ensure_wireguard() {
+	[ "$(cfg wireguard_enable)" = "1" ] || return 0
+
+	if ip link show "$WG_IF" >/dev/null 2>&1; then
+		return 0
+	fi
+
+	if [ "$(cfg ip6_lan_auto)" = "1" ] && ! ip -6 addr show dev "$LAN_IF" scope global 2>/dev/null | grep -q 'inet6 '; then
+		log "waiting for IPv6 address on $LAN_IF"
+		return 0
+	fi
+
+	start_wireguard
+}
+
 refresh_firewall() {
 	[ "$(cfg wireguard_enable)" = "1" ] || return 0
 
@@ -432,8 +452,7 @@ refresh_firewall() {
 		cleanup_firewall
 		setup_firewall
 	else
-		log "interface missing, starting"
-		start_wireguard
+		log "interface not running, firewall refresh skipped"
 	fi
 }
 
@@ -451,6 +470,9 @@ case "$1" in
 	firewall)
 		refresh_firewall
 		;;
+	ensure)
+		ensure_wireguard
+		;;
 	export-client)
 		export_client
 		;;
@@ -458,7 +480,7 @@ case "$1" in
 		"$WG" show "$WG_IF" 2>/dev/null
 		;;
 	*)
-		echo "Usage: $0 {start|stop|restart|firewall|export-client|status}" >&2
+		echo "Usage: $0 {start|stop|restart|firewall|ensure|export-client|status}" >&2
 		exit 1
 		;;
 esac

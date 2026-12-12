@@ -449,6 +449,10 @@ int dhcp6c_main(int argc, char **argv)
 			update_resolvconf(0, 0);
 	}
 
+#if defined(APP_WIREGUARD)
+	eval("/usr/bin/wireguard.sh", "ensure");
+#endif
+
 	return 0;
 }
 
