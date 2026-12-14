@@ -114,20 +114,19 @@ get_ip4() {
 }
 
 get_ip6() {
-	# Prefer the source address selected by the IPv6 default route (WAN).
-	ip=$(ip -6 route get 2606:4700:4700::1111 2>/dev/null | sed -n 's/.* src \([^ ]*\).*/\1/p' | head -n 1)
-	[ -n "$ip" ] && {
-		echo "$ip"
-		return 0
-	}
+	# Only use a global address assigned to the WAN interface.
+	# The IPv6 default route may fall back to a LAN address before WAN DHCPv6 completes.
+	for iface in $(nvram get wan_ifname_t) $(nvram get wan_ifname) ppp0; do
+		[ -n "$iface" ] || continue
+		[ "$iface" = "br0" ] && continue
+		ip=$(ip -6 addr show dev "$iface" scope global 2>/dev/null | sed -n 's/.*inet6 \([^/]*\)\/.*/\1/p' | grep -v '^fe80' | head -n 1)
+		[ -n "$ip" ] && {
+			echo "$ip"
+			return 0
+		}
+	done
 
-	out=$(drill -6 @2606:4700:4700::1111 whoami.cloudflare TXT CH 2>/dev/null)
-	ip=$(parse_txt "$out")
-	[ -n "$ip" ] || {
-		out=$(drill -6 @2001:4860:4860::8888 o-o.myaddr.l.google.com TXT 2>/dev/null)
-		ip=$(parse_txt "$out")
-	}
-	echo "$ip"
+	return 1
 }
 
 state_get() {
@@ -184,7 +183,7 @@ update_all() {
 			*) continue ;;
 		esac
 		if [ -z "$ip" ]; then
-			log "failed to detect public $type address"
+			log "WAN $type address not ready, skip update"
 			continue
 		fi
 
