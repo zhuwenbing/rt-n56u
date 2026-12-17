@@ -15,6 +15,7 @@ RUN_CONF=$TMP_DIR/wg0.conf
 CLIENT_CONF=$TMP_DIR/client.conf
 PID_FILE=$TMP_DIR/wireguard-go.pid
 PORT_FILE=$TMP_DIR/wireguard.port
+WAN6_STATE=/tmp/wireguard.wan6
 LAN_IF=br0
 DEFAULT_PORT=51820
 DEFAULT_CLIENT_ALLOWED="10.10.0.0/24"
@@ -436,16 +437,46 @@ export_client() {
 ensure_wireguard() {
 	[ "$(cfg wireguard_enable)" = "1" ] || return 0
 
-	if ip link show "$WG_IF" >/dev/null 2>&1; then
-		return 0
-	fi
+	current=$(wan_ipv6)
+	last=$(cat "$WAN6_STATE" 2>/dev/null)
 
-	if [ "$(cfg ip6_lan_auto)" = "1" ] && ! ip -6 addr show dev "$LAN_IF" scope global 2>/dev/null | grep -q 'inet6 '; then
+	if [ -z "$current" ] && [ "$(cfg ip6_lan_auto)" = "1" ]; then
 		log "waiting for IPv6 address on $LAN_IF"
 		return 0
 	fi
 
-	start_wireguard
+	if ip link show "$WG_IF" >/dev/null 2>&1; then
+		if [ -n "$current" ] && [ -n "$last" ] && [ "$current" != "$last" ]; then
+			log "WAN IPv6 changed, restarting on $WG_IF"
+			stop_wireguard
+			if start_wireguard; then
+				echo "$current" >"$WAN6_STATE"
+			fi
+			return 0
+		fi
+
+		[ -n "$current" ] && echo "$current" >"$WAN6_STATE"
+		refresh_firewall
+		return 0
+	fi
+
+	if start_wireguard; then
+		[ -n "$current" ] && echo "$current" >"$WAN6_STATE"
+	fi
+}
+
+wan_ipv6() {
+	for iface in $(nvram get wan_ifname_t) $(nvram get wan_ifname) ppp0; do
+		[ -n "$iface" ] || continue
+		[ "$iface" = "br0" ] && continue
+		ip=$(ip -6 addr show dev "$iface" scope global 2>/dev/null | sed -n 's/.*inet6 \([^/]*\)\/.*/\1/p' | grep -v '^fe80' | head -n 1)
+		[ -n "$ip" ] && {
+			echo "$ip"
+			return 0
+		}
+	done
+
+	return 1
 }
 
 refresh_firewall() {
