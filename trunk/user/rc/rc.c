@@ -1449,6 +1449,9 @@ handle_notifications(void)
 		else if (strcmp(entry->d_name, "restart_firewall_wan") == 0)
 		{
 			restart_firewall();
+#if defined(APP_WIREGUARD)
+			eval("/usr/bin/wireguard.sh", "ensure");
+#endif
 		}
 		else if (strcmp(entry->d_name, RCN_RESTART_NTPC) == 0)
 		{
