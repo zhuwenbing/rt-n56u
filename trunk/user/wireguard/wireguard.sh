@@ -471,10 +471,12 @@ ensure_wireguard() {
 }
 
 wan_ipv6() {
+	local iface ip
 	for iface in $(nvram get wan_ifname_t) $(nvram get wan_ifname) ppp0; do
 		[ -n "$iface" ] || continue
 		[ "$iface" = "br0" ] && continue
-		ip=$(ip -6 addr show dev "$iface" scope global 2>/dev/null | sed -n 's/.*inet6 \([^/]*\)\/.*/\1/p' | grep -v '^fe80' | head -n 1)
+		# 跳过临时地址和已废弃地址，避免隐私地址轮换时误判为地址变化
+		ip=$(ip -6 addr show dev "$iface" scope global 2>/dev/null | grep -v -e 'temporary' -e 'deprecated' | sed -n 's/.*inet6 \([^/]*\)\/.*/\1/p' | grep -v '^fe80' | head -n 1)
 		[ -n "$ip" ] && {
 			echo "$ip"
 			return 0
