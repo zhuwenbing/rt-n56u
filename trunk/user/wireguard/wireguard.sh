@@ -488,6 +488,14 @@ refresh_firewall() {
 	[ "$(cfg wireguard_enable)" = "1" ] || return 0
 
 	if ip link show "$WG_IF" >/dev/null 2>&1; then
+		# PORT/ADDRESS/LAN_NAT 只在 start_wireguard 里赋值，独立进程调用时需要重新读取
+		PORT=$(cat "$PORT_FILE" 2>/dev/null)
+		[ -n "$PORT" ] || PORT=$(cfg wireguard_port)
+		[ -n "$PORT" ] || PORT=$DEFAULT_PORT
+		ADDRESS=$(cfg wireguard_address)
+		[ -n "$ADDRESS" ] || ADDRESS="10.10.0.1/24"
+		LAN_NAT=$(cfg wireguard_lan_nat)
+		[ -n "$LAN_NAT" ] || LAN_NAT=1
 		log "refreshing firewall rules"
 		cleanup_firewall
 		setup_firewall
