@@ -447,8 +447,12 @@ ensure_wireguard() {
 	fi
 
 	if ip link show "$WG_IF" >/dev/null 2>&1; then
-		if [ -n "$current" ] && [ -n "$last" ] && [ "$current" != "$last" ]; then
-			log "WAN IPv6 changed, restarting on $WG_IF"
+		if [ -n "$current" ] && { [ -z "$last" ] || [ "$current" != "$last" ]; }; then
+			if [ -z "$last" ]; then
+				log "WAN IPv6 ready, restarting on $WG_IF"
+			else
+				log "WAN IPv6 changed, restarting on $WG_IF"
+			fi
 			stop_wireguard
 			if start_wireguard; then
 				echo "$current" >"$WAN6_STATE"
