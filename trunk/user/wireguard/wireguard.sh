@@ -440,8 +440,9 @@ ensure_wireguard() {
 	current=$(wan_ipv6)
 	last=$(cat "$WAN6_STATE" 2>/dev/null)
 
-	if [ -z "$current" ] && [ "$(cfg ip6_lan_auto)" = "1" ]; then
-		log "waiting for IPv6 address on $LAN_IF"
+	if [ -z "$current" ] && [ "$(cfg ip6_lan_auto)" = "1" ] &&
+		! ip -6 addr show dev "$LAN_IF" scope global 2>/dev/null | grep -q 'inet6 '; then
+		log "waiting for LAN IPv6 address on $LAN_IF"
 		return 0
 	fi
 
